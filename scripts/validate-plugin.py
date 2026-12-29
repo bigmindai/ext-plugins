@@ -25,8 +25,28 @@ check(len(manifests) == 3, 'Expected Claude, Codex and Cursor manifests')
 versions = set()
 for file in manifests:
     data = json.loads(file.read_text())
-    versions.add(data.get('version'))
-    check(data.get('name') == 'bigmind', f'{file}: wrong plugin name')
+    codex = file.parent.name == '.codex-plugin'
+    if codex:
+        expected_name = 'app-6a58fc2ec0b88191b679879ecc2ce393'
+        cases = data['extensions']['com.openai']['review']['test_cases']
+        check(len(cases['positive']) == 5 and len(cases['negative']) == 3, 'Unexpected review case counts')
+        for kind, group in cases.items():
+            fields = ['description', 'prompt']
+            if kind == 'positive':
+                fields += ['tools_triggered', 'expected_behavior']
+            for case in group:
+                check(all(case.get(key, '').strip() for key in fields), 'Incomplete review case')
+        servers = json.loads((PLUGIN / data['mcpServers']).read_text())['mcpServers']
+        check(set(servers) == {'bigmind'}, 'Expected one Bigmind server')
+        server = servers['bigmind']
+        check(server['url'] == 'https://api.bigmind.ai/mcp', 'Wrong MCP URL')
+        # The existing publisher app owns OAuth. An override blocks draft uploads.
+        check(set(server) == {'type', 'url'} and server['type'] == 'http',
+              'Reuse the existing Bigmind MCP connection without authentication overrides')
+    else:
+        expected_name = 'bigmind'
+        versions.add(data.get('version'))
+    check(data.get('name') == expected_name, f'{file}: wrong plugin name')
     check(bool(re.fullmatch(r'\d+\.\d+\.\d+', data.get('version', ''))), f'{file}: invalid version')
     # Manifest paths resolve against the plugin root, not the manifest directory.
     for key in ('skills', 'mcpServers', 'logo'):
@@ -35,7 +55,7 @@ for file in manifests:
     for key in ('composerIcon', 'logo'):
         if key in data.get('interface', {}):
             local_target(PLUGIN / 'manifest', data['interface'][key], PLUGIN)
-check(len(versions) == 1, 'Platform manifest versions differ')
+check(len(versions) == 1, 'Claude and Cursor versions differ')
 json.loads((PLUGIN / '.mcp.json').read_text())
 
 skills = list((PLUGIN / 'skills').glob('*/SKILL.md'))
@@ -83,4 +103,4 @@ for file in (ROOT / '.agents/plugins/marketplace.json', ROOT / '.cursor-plugin/m
 if errors:
     print('\n'.join(errors), file=sys.stderr)
     sys.exit(1)
-print(f'Validated {len(skills)} skills, {len(manifests)} synchronized manifests, assets, marketplaces and local references.')
+print(f'Validated {len(skills)} skills, {len(manifests)} platform manifests, assets, marketplaces and local references.')

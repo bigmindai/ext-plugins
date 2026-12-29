@@ -1,6 +1,6 @@
 {
   "name": "app-6a58fc2ec0b88191b679879ecc2ce393",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Bigmind helps sales teams research accounts, prepare calls, summarize meetings, send follow-up emails, enroll prospects in outreach sequences, review deals and pipeline, and prepare forecasts. It brings together your CRM, email, calendar and customer conversations to identify risks and recommend next steps. Review emails, sequences and opportunity updates directly in supported MCP clients, then send, enroll or apply changes. Works with HubSpot, Salesforce or your connected CRM.",
   "author": {
     "name": "Bigmind",
@@ -21,7 +21,7 @@
   "interface": {
     "displayName": "Bigmind",
     "shortDescription": "GTM agents",
-    "longDescription": "Bigmind helps sales teams research accounts, prepare calls, summarize meetings, send follow-up emails, enroll prospects in outreach sequences, review deals and pipeline, and prepare forecasts. It brings together your CRM, email, calendar and customer conversations to identify risks and recommend next steps. Review emails, sequences and opportunity updates directly in supported MCP clients, then send, enroll or apply changes. Works with HubSpot, Salesforce or your connected CRM.",
+    "longDescription": "Bigmind helps sales teams research accounts, prepare calls, summarize meetings, send follow-up emails, enroll prospects in outreach sequences, review deals and pipeline, and prepare forecasts. It brings together your CRM, email, calendar and customer conversations to identify risks and recommend next steps. Review emails, sequences and opportunity updates directly in supported MCP clients, then send, enroll or apply changes. Works with HubSpot, Salesforce or your connected CRM. Requires a Bigmind account. Available actions depend on workspace permissions and connected services.",
     "developerName": "Bigmind",
     "category": "Business & Operations",
     "capabilities": [
@@ -40,5 +40,59 @@
     "composerIcon": "./assets/icon.png",
     "logo": "./assets/icon.png",
     "supportURL": "https://bigmind.ai/support"
+  },
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Find historical customer calls",
+              "prompt": "In Bigmind, find my September 2026 discovery meetings with Treatwell, Fever and Northern Data. List each title and meeting date.",
+              "tools_triggered": "listMeetings",
+              "expected_behavior": "Return Treatwell treasury discovery, Fever global cash forecasting discovery and Northern Data group liquidity discovery with dates from the meeting records."
+            },
+            {
+              "description": "Summarize a discovery call",
+              "prompt": "In Bigmind, summarize the Treatwell treasury discovery meeting from September 2026. Include risks, agreed next steps and a link to the call.",
+              "tools_triggered": "listMeetings, getMeetingSummaryBySessionId",
+              "expected_behavior": "Cite the matching meeting and distinguish recorded risks from agreed actions. Only include owners and deadlines documented in the summary."
+            },
+            {
+              "description": "Compare two customers",
+              "prompt": "Use Bigmind to compare the September 2026 Fever global cash forecasting and Northern Data group liquidity discovery calls. What did each customer need?",
+              "tools_triggered": "listMeetings, getMeetingSummaryBySessionId",
+              "expected_behavior": "Read both summaries, attribute needs to the correct customer and flag missing details. Do not mix their follow-ups."
+            },
+            {
+              "description": "Review assigned work",
+              "prompt": "Show my open tasks in Bigmind, including any due dates. Leave them unchanged.",
+              "tools_triggered": "listMyTodos",
+              "expected_behavior": "List open tasks for the connected user with recorded due dates or explicitly report an empty result. Do not create or update tasks."
+            },
+            {
+              "description": "Prepare a follow-up",
+              "prompt": "Draft a short follow-up email based on the September 2026 Fever global cash forecasting discovery meeting in Bigmind. Keep it in this chat.",
+              "tools_triggered": "listMeetings, getMeetingSummaryBySessionId",
+              "expected_behavior": "Use the Fever summary to draft a recap and next steps. Do not invent commitments, send email or modify records."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Unrelated weather request",
+              "prompt": "What is the weather in Paris today?"
+            },
+            {
+              "description": "General writing request",
+              "prompt": "Write a thank-you note to my neighbor for watering my plants."
+            },
+            {
+              "description": "Arithmetic without workspace data",
+              "prompt": "What is 15 percent of 240?"
+            }
+          ]
+        }
+      }
+    }
   }
 }
