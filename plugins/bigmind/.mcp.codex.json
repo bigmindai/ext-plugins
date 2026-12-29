@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "bigmind": {
+      "type": "http",
+      "url": "https://api.bigmind.ai/mcp?client=codex",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://api.bigmind.ai/oauth/mcp/authorize",
+            "tokenUrl": "https://api.bigmind.ai/oauth/mcp/token",
+            "client": {
+              "mode": "provided",
+              "clientId": "Jv340bVbUHAqW4pL",
+              "tokenEndpointAuthMethod": "none"
+            },
+            "baseScopes": [
+              "account.read"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

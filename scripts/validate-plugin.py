@@ -27,7 +27,7 @@ for file in manifests:
     data = json.loads(file.read_text())
     codex = file.parent.name == '.codex-plugin'
     if codex:
-        expected_name = 'app-6a58fc2ec0b88191b679879ecc2ce393'
+        expected_name = 'bigmind-gtm'
         cases = data['extensions']['com.openai']['review']['test_cases']
         check(len(cases['positive']) == 5 and len(cases['negative']) == 3, 'Unexpected review case counts')
         for kind, group in cases.items():
@@ -39,10 +39,15 @@ for file in manifests:
         servers = json.loads((PLUGIN / data['mcpServers']).read_text())['mcpServers']
         check(set(servers) == {'bigmind'}, 'Expected one Bigmind server')
         server = servers['bigmind']
-        check(server['url'] == 'https://api.bigmind.ai/mcp', 'Wrong MCP URL')
-        # The existing publisher app owns OAuth. An override blocks draft uploads.
-        check(set(server) == {'type', 'url'} and server['type'] == 'http',
-              'Reuse the existing Bigmind MCP connection without authentication overrides')
+        check(server['url'] == 'https://api.bigmind.ai/mcp?client=codex', 'Wrong Codex MCP resource')
+        auth = server['extensions']['com.openai']['auth']
+        check(server['type'] == 'http' and auth == {
+            'type': 'oauth',
+            'authorizationUrl': 'https://api.bigmind.ai/oauth/mcp/authorize',
+            'tokenUrl': 'https://api.bigmind.ai/oauth/mcp/token',
+            'client': {'mode': 'provided', 'clientId': 'Jv340bVbUHAqW4pL', 'tokenEndpointAuthMethod': 'none'},
+            'baseScopes': ['account.read'],
+        }, 'Expected the registered public Codex client and no secrets')
     else:
         expected_name = 'bigmind'
         versions.add(data.get('version'))
